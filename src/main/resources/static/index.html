@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factorial Calculator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 320px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Factorial Calculator</h2>
+
+        <p>Enter a number between 0 and 20</p>
+
+        <input type="number" id="number"
+               placeholder="Enter number" min="0" max="20">
+
+        <button onclick="calculateFactorial()">
+            Calculate
+        </button>
+
+        <p id="result"></p>
+    </div>
+
+    <script>
+        async function calculateFactorial() {
+
+            const number = document.getElementById("number").value;
+            const result = document.getElementById("result");
+
+            if (number === "" || !Number.isInteger(Number(number))
+                || Number(number) < 0 || Number(number) > 20) {
+                result.style.color = "red";
+                result.innerText = "Enter a valid number between 0 and 20";
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/factorial", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        number: Number(number)
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Calculation failed");
+                }
+
+                result.style.color = "green";
+                result.innerText =
+                    "Factorial of " + data.number +
+                    " = " + data.factorial;
+
+            } catch (error) {
+                result.style.color = "red";
+                result.innerText = error.message;
+            }
+        }
+    </script>
+
+</body>
+</html>
